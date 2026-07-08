@@ -1,0 +1,23 @@
+# Dependencies
+**/node_modules/
+
+# Next.js
+**/.next/
+
+# Environment variables
+**/.env
+**/.env.local
+
+# Build
+**/dist/
+**/build/
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
