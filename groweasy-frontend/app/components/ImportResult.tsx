@@ -10,8 +10,18 @@ interface ImportStats {
   totalSkipped: number;
 }
 
+interface FinalRecord {
+  name?: string;
+  email?: string;
+  country_code?: string;
+  mobile_without_country_code?: string;
+  company?: string;
+  crm_status?: string;
+  crm_note?: string;
+}
+
 interface ImportResultProps {
-  finalRecords: any[];
+  finalRecords: FinalRecord[];
   importStats: ImportStats;
   onReset: () => void;
 }

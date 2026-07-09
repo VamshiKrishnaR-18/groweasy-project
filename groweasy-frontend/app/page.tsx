@@ -5,19 +5,41 @@ import { useDropzone } from "react-dropzone";
 import { UploadCloud, FileText, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import Papa from "papaparse";
 import { Virtuoso } from "react-virtuoso";
+import ProcessingModal from "./components/ProcessingModal";
 
+interface CsvRow {
+  [key: string]: string | number | boolean | null | undefined;
+}
 
+interface FinalRecord {
+  name?: string;
+  email?: string;
+  country_code?: string;
+  mobile_without_country_code?: string;
+  company?: string;
+  crm_status?: string;
+  crm_note?: string;
+}
 
 export default function CSVImporter() {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [csvData, setCsvData] = useState<{ headers: string[]; rows: any[] } | null>(null);
+  const [csvData, setCsvData] = useState<{ headers: string[]; rows: CsvRow[] } | null>(null);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [importStats, setImportStats] = useState<{ totalImported: number; totalSkipped: number } | null>(null);
-  const [finalRecords, setFinalRecords] = useState<any[] | null>(null);
+  const [finalRecords, setFinalRecords] = useState<FinalRecord[] | null>(null);
 
-  const onDrop = useCallback((acceptedFiles: File[], rejectedFiles: any[]) => {
+  const resetState = () => {
+    setFile(null);
+    setError(null);
+    setCsvData(null);
+    setImportStats(null);
+    setFinalRecords(null);
+    setIsProcessing(false);
+  };
+
+  const onDrop = useCallback((acceptedFiles: File[], rejectedFiles: unknown[]) => {
     resetState();
 
     if (rejectedFiles.length > 0) {
@@ -36,7 +58,7 @@ export default function CSVImporter() {
           complete: (results) => {
             if (results.data && results.data.length > 0) {
               const headers = Object.keys(results.data[0] as object);
-              setCsvData({ headers, rows: results.data });
+              setCsvData({ headers, rows: results.data as CsvRow[] });
             } else {
               setError("The CSV file appears to be empty.");
             }
@@ -54,15 +76,6 @@ export default function CSVImporter() {
     accept: { "text/csv": [".csv"] },
     maxFiles: 1,
   });
-
-  const resetState = () => {
-    setFile(null);
-    setError(null);
-    setCsvData(null);
-    setImportStats(null);
-    setFinalRecords(null);
-    setIsProcessing(false);
-  };
 
   const handleConfirmImport = async () => {
     if (!file) return;
@@ -89,30 +102,12 @@ export default function CSVImporter() {
         setFinalRecords(result.data);
         setImportStats(result.stats);
       }
-    } catch (err: any) {
-      setError(err.message || "Failed to connect to the server.");
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to connect to the server.";
+      setError(errorMessage);
     } finally {
       setIsProcessing(false);
     }
-  };
-
-  // NEW: Virtualized Row Component for the Preview Table
-  const VirtualizedRow = ({ index, style, headers, rows }: {
-    index: number; style: React.CSSProperties; headers: string[];
-    rows: any[];
-  }) => {
-    if (!csvData) return null;
-    const row = rows[index];
-
-    return (
-      <div style={style} className="flex border-b border-gray-100 hover:bg-gray-50 items-center">
-        {headers.map((header, colIndex) => (
-          <div key={colIndex} className="w-48 flex-shrink-0 px-4 text-sm text-gray-600 truncate">
-            {row[header] || <span className="text-gray-300 italic">empty</span>}
-          </div>
-        ))}
-      </div>
-    );
   };
 
   return (
@@ -314,6 +309,8 @@ export default function CSVImporter() {
           )}
         </div>
       </div>
+
+      <ProcessingModal visible={isProcessing} />
     </main>
   );
 }

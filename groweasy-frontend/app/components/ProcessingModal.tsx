@@ -1,12 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  BrainCircuit,
-  CheckCircle2,
-  Loader2,
-  Sparkles,
-} from "lucide-react";
+import { BrainCircuit, CheckCircle2, Loader2 } from "lucide-react";
 
 interface ProcessingModalProps {
   visible: boolean;
@@ -24,23 +19,25 @@ const steps = [
 export default function ProcessingModal({
   visible,
 }: ProcessingModalProps) {
-  const [progress, setProgress] = useState(8);
+  const [progress, setProgress] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
 
   useEffect(() => {
     if (!visible) return;
 
-    setProgress(8);
-    setCurrentStep(0);
+    // Reset state when modal opens
+    const timeoutId = setTimeout(() => {
+      setProgress(0);
+      setCurrentStep(0);
+    }, 0);
 
     const interval = setInterval(() => {
       setProgress((prev) => {
-        if (prev >= 95) return prev;
+        if (prev >= 100) return prev;
 
-        const next = prev + 3;
-
+        const next = prev + 2;
         const index = Math.min(
-          Math.floor(next / 16),
+          Math.floor(next / (100 / steps.length)),
           steps.length - 1
         );
 
@@ -48,87 +45,69 @@ export default function ProcessingModal({
 
         return next;
       });
-    }, 180);
+    }, 150);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timeoutId);
+      clearInterval(interval);
+    };
   }, [visible]);
 
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl">
-
-        {/* Icon */}
-
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-blue-100">
-
-          <BrainCircuit className="h-10 w-10 animate-pulse text-blue-600" />
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
+          <BrainCircuit className="h-8 w-8 text-blue-600" />
         </div>
 
-        {/* Title */}
-
-        <h2 className="mt-6 text-center text-3xl font-bold text-slate-900">
+        <h2 className="mt-6 text-center text-2xl font-bold text-slate-900">
           AI Processing
         </h2>
 
-        <p className="mt-2 text-center text-slate-500">
-          Please wait while AI analyzes your CSV and maps
-          the data into GrowEasy CRM fields.
+        <p className="mt-2 text-center text-sm text-slate-500">
+          Please wait while AI analyzes your CSV and maps the data into GrowEasy CRM fields.
         </p>
 
-        {/* Progress */}
-
         <div className="mt-8">
-
           <div className="mb-2 flex items-center justify-between">
-
-            <span className="text-sm font-medium text-slate-500">
+            <span className="text-xs font-medium text-slate-500">
               Progress
             </span>
-
-            <span className="text-sm font-semibold text-blue-600">
+            <span className="text-xs font-semibold text-blue-600">
               {progress}%
             </span>
-
           </div>
 
-          <div className="h-3 overflow-hidden rounded-full bg-slate-200">
-
+          <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
             <div
-              className="h-full rounded-full bg-blue-600 transition-all duration-300"
+              className="h-full rounded-full bg-blue-600 transition-all duration-150 ease-linear"
               style={{
                 width: `${progress}%`,
               }}
             />
-
           </div>
-
         </div>
 
-        {/* Steps */}
-
-        <div className="mt-8 space-y-3">
-
+        <div className="mt-6 space-y-2.5">
           {steps.map((step, index) => (
             <div
               key={step}
-              className="flex items-center gap-3"
+              className="flex items-center gap-2.5"
             >
               {index < currentStep ? (
                 <CheckCircle2 className="h-5 w-5 text-emerald-500" />
               ) : index === currentStep ? (
                 <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
               ) : (
-                <Sparkles className="h-5 w-5 text-slate-300" />
+                <div className="h-5 w-5 rounded-full border-2 border-slate-300" />
               )}
 
               <span
                 className={`text-sm ${
                   index <= currentStep
-                    ? "font-medium text-slate-800"
+                    ? "font-medium text-slate-700"
                     : "text-slate-400"
                 }`}
               >
@@ -136,23 +115,15 @@ export default function ProcessingModal({
               </span>
             </div>
           ))}
-
         </div>
 
-        {/* Footer */}
-
-        <div className="mt-8 rounded-2xl bg-blue-50 p-4">
-
-          <p className="text-center text-sm text-blue-700">
-            AI is intelligently identifying names, emails,
-            phone numbers, company details, CRM status,
-            notes and other lead information.
+        <div className="mt-6 rounded-xl bg-blue-50 p-3.5">
+          <p className="text-center text-xs text-blue-700">
+            AI is intelligently identifying names, emails, phone numbers,
+            company details, CRM status, notes and other lead information
           </p>
-
         </div>
-
       </div>
-
     </div>
   );
 }

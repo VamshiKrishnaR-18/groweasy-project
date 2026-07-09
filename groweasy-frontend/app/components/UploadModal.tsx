@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useDropzone, DropzoneRootProps, DropzoneInputProps } from "react-dropzone";
+import { DropzoneRootProps, DropzoneInputProps } from "react-dropzone";
 import {
   UploadCloud,
   FileSpreadsheet,
